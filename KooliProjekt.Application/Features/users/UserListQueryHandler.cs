@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +13,11 @@ namespace KooliProjekt.Application.Features.users;
 
 public class UserListQueryHandler : IRequestHandler<UserListQuery, OperationResult<PagedResult<UserDto>>>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IUserRepository _userRepository;
 
-    public UserListQueryHandler(ApplicationDbContext context)
+    public UserListQueryHandler(IUserRepository userRepository)
     {
-        _context = context;
+        _userRepository = userRepository;
     }
 
     public async Task<OperationResult<PagedResult<UserDto>>> Handle(
@@ -26,7 +26,7 @@ public class UserListQueryHandler : IRequestHandler<UserListQuery, OperationResu
     {
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
-        var query = _context.Users.AsNoTracking();
+        var query = _userRepository.Query.AsNoTracking();
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query

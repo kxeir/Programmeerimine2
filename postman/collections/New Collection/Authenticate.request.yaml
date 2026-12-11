@@ -1,0 +1,23 @@
+$kind: http-request
+name: Authenticate
+url: 'http://localhost:5086/api/Authentication/authenticate'
+method: POST
+order: 500
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userName": "keir1",
+      "password": "1234"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      // The API returns { value: "<jwt>", succeeded: true }
+      const json = pm.response.json();
+      if (json && json.value) {
+        pm.collectionVariables.set('access_token', json.value);
+      }

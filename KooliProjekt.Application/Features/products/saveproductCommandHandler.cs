@@ -1,6 +1,7 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 
@@ -8,11 +9,11 @@ namespace KooliProjekt.Application.Features.products
 {
     public class SaveProductCommandHandler : IRequestHandler<SaveProductCommand, OperationResult>
     {
-        private readonly ApplicationDbContext _dbContext;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public SaveProductCommandHandler(ApplicationDbContext dbContext)
+        public SaveProductCommandHandler(IUnitOfWork unitOfWork)
         {
-            _dbContext = dbContext;
+            _unitOfWork = unitOfWork;
         }
 
         public async Task<OperationResult> Handle(SaveProductCommand request, CancellationToken cancellationToken)
@@ -23,11 +24,11 @@ namespace KooliProjekt.Application.Features.products
             if (request.Id == 0)
             {
                 product = new Product();
-                _dbContext.Products.Add(product);
+                await _unitOfWork.Products.AddAsync(product, cancellationToken);
             }
             else
             {
-                product = await _dbContext.Products.FindAsync(new object[] { request.Id }, cancellationToken);
+                product = await _unitOfWork.Products.GetByIdAsync(request.Id, cancellationToken);
                 if (product == null)
                 {
                     return result.AddError("Toodet ei leitud.");
@@ -39,7 +40,7 @@ namespace KooliProjekt.Application.Features.products
             product.price = request.Price;
             product.productCategoryId = request.ProductCategoryId;
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return result;
         }

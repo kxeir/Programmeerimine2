@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +13,11 @@ namespace KooliProjekt.Application.Features.orderlines;
 
 public class OrderLineQueryHandler : IRequestHandler<OrderLineQuery, OperationResult<OrderLineDto>>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IOrderLineRepository _orderLineRepository;
 
-    public OrderLineQueryHandler(ApplicationDbContext context)
+    public OrderLineQueryHandler(IOrderLineRepository orderLineRepository)
     {
-        _context = context;
+        _orderLineRepository = orderLineRepository;
     }
 
     public async Task<OperationResult<OrderLineDto>> Handle(
@@ -29,7 +29,7 @@ public class OrderLineQueryHandler : IRequestHandler<OrderLineQuery, OperationRe
             return OperationResult<OrderLineDto>.NotFound("Order line not found.");
         }
 
-        var orderLine = await _context.OrderLines
+        var orderLine = await _orderLineRepository.Query
             .AsNoTracking()
             .Where(ol => ol.Id == request.Id)
             .Select(ol => new OrderLineDto

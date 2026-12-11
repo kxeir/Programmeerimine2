@@ -2,6 +2,7 @@ using FluentValidation;
 using KooliProjekt.Application.Authentication.Jwt;
 using KooliProjekt.Application.Behaviors;
 using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure;
 using KooliProjekt.Application.Infrastructure.Files;
 using Microsoft.AspNetCore.Builder;
@@ -27,6 +28,12 @@ namespace KooliProjekt.WebAPI
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
             builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
+            builder.Services.AddScoped<IProductRepository, ProductRepository>();
+            builder.Services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
+            builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+            builder.Services.AddScoped<IOrderLineRepository, OrderLineRepository>();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             var jwtSettings = new JwtSettings(builder.Configuration);
             builder.Services.AddSingleton(jwtSettings);
             builder.Services.AddSingleton<JwtTokenBuilder>();
@@ -65,7 +72,7 @@ namespace KooliProjekt.WebAPI
                     Scheme = "bearer",
                     BearerFormat = "JWT",
                     In = ParameterLocation.Header,
-                    Description = "Enter a JWT bearer token."
+                     Description = "Paste the raw JWT token. Swagger UI adds the Bearer scheme."
                 });
                 options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
                 {

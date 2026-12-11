@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Authentication;
 using KooliProjekt.Application.Authentication.Jwt;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Infrastructure.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -12,12 +12,12 @@ namespace KooliProjekt.Application.Features.Authentication;
 
 public class AuthenticateCommandHandler : IRequestHandler<AuthenticateCommand, OperationResult<string>>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly JwtTokenBuilder _tokenBuilder;
 
-    public AuthenticateCommandHandler(ApplicationDbContext context, JwtTokenBuilder tokenBuilder)
+    public AuthenticateCommandHandler(IUnitOfWork unitOfWork, JwtTokenBuilder tokenBuilder)
     {
-        _context = context;
+        _unitOfWork = unitOfWork;
         _tokenBuilder = tokenBuilder;
     }
 
@@ -25,7 +25,8 @@ public class AuthenticateCommandHandler : IRequestHandler<AuthenticateCommand, O
         AuthenticateCommand request,
         CancellationToken cancellationToken)
     {
-        var user = await _context.Users
+        var user = await _unitOfWork.Users.Query
+            .AsNoTracking()
             .SingleOrDefaultAsync(u => u.UserName == request.UserName, cancellationToken);
 
         if (user == null || !PasswordHelper.Verify(request.Password, user.password))

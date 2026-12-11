@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +13,11 @@ namespace KooliProjekt.Application.Features.products;
 
 public class GetProductListQueryHandler : IRequestHandler<GetProductListQuery, OperationResult<PagedResult<ProductDto>>>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IProductRepository _productRepository;
 
-    public GetProductListQueryHandler(ApplicationDbContext context)
+    public GetProductListQueryHandler(IProductRepository productRepository)
     {
-        _context = context;
+        _productRepository = productRepository;
     }
 
     public async Task<OperationResult<PagedResult<ProductDto>>> Handle(
@@ -26,7 +26,7 @@ public class GetProductListQueryHandler : IRequestHandler<GetProductListQuery, O
     {
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
-        var query = _context.Products.AsNoTracking();
+        var query = _productRepository.Query.AsNoTracking();
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query

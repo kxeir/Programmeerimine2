@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +13,11 @@ namespace KooliProjekt.Application.Features.ProductCategories;
 
 public class GetProductCategoryQueryHandler : IRequestHandler<GetProductCategoryQuery, OperationResult<ProductCategoryDto>>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IProductCategoryRepository _productCategoryRepository;
 
-    public GetProductCategoryQueryHandler(ApplicationDbContext context)
+    public GetProductCategoryQueryHandler(IProductCategoryRepository productCategoryRepository)
     {
-        _context = context;
+        _productCategoryRepository = productCategoryRepository;
     }
 
     public async Task<OperationResult<ProductCategoryDto>> Handle(
@@ -29,7 +29,7 @@ public class GetProductCategoryQueryHandler : IRequestHandler<GetProductCategory
             return OperationResult<ProductCategoryDto>.NotFound("Product category not found.");
         }
 
-        var category = await _context.ProductCategories
+        var category = await _productCategoryRepository.Query
             .AsNoTracking()
             .Where(c => c.Id == request.Id)
             .Select(c => new ProductCategoryDto

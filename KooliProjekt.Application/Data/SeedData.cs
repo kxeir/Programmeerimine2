@@ -18,29 +18,33 @@ namespace KooliProjekt.Application.Data
 
         private static void SeedUsers(ApplicationDbContext context)
         {
-            if (context.Set<User>().Any())
+            EnsureUser(context, "keir1", true);
+            EnsureUser(context, "keir2", false);
+            context.SaveChanges();
+        }
+
+        private static void EnsureUser(ApplicationDbContext context, string userName, bool isAdmin)
+        {
+            var user = context.Set<User>().SingleOrDefault(item => item.UserName == userName);
+
+            if (user == null)
             {
+                var number = userName[4..];
+                context.Set<User>().Add(new User
+                {
+                    firsName = userName,
+                    lastName = "kleitsmann" + number,
+                    email = "keirkleitsmann" + number + "@example.com",
+                    phoneNumber = "555000" + number,
+                    UserName = userName,
+                    password = PasswordHelper.Hash("1234"),
+                    IsAdmin = isAdmin
+                });
                 return;
             }
 
-            List<User> kasutajad = new List<User>();
-
-            for (int i = 1; i <= 35; i++)
-            {
-                User kasutaja = new User();
-                kasutaja.firsName = "keir" + i;
-                kasutaja.lastName = "kleitsmann" + i;
-                kasutaja.email = "keirkleitsmann" + i + "@example.com";
-                kasutaja.phoneNumber = "555000" + i;
-                kasutaja.UserName = "keir" + i;
-                kasutaja.password = PasswordHelper.Hash("1234");
-                kasutaja.IsAdmin = i == 1;
-
-                kasutajad.Add(kasutaja);
-            }
-
-            context.Set<User>().AddRange(kasutajad);
-            context.SaveChanges();
+            user.IsAdmin = isAdmin;
+            user.password = PasswordHelper.Hash("1234");
         }
         private static void SeedCategories(ApplicationDbContext context)
         {

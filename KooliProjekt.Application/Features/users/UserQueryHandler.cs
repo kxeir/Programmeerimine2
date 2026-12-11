@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +13,11 @@ namespace KooliProjekt.Application.Features.users;
 
 public class UserQueryHandler : IRequestHandler<UserQuery, OperationResult<UserDto>>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IUserRepository _userRepository;
 
-    public UserQueryHandler(ApplicationDbContext context)
+    public UserQueryHandler(IUserRepository userRepository)
     {
-        _context = context;
+        _userRepository = userRepository;
     }
 
     public async Task<OperationResult<UserDto>> Handle(
@@ -29,7 +29,7 @@ public class UserQueryHandler : IRequestHandler<UserQuery, OperationResult<UserD
             return OperationResult<UserDto>.NotFound("User not found.");
         }
 
-        var user = await _context.Users
+        var user = await _userRepository.Query
             .AsNoTracking()
             .Where(u => u.id == request.Id)
             .Select(u => new UserDto

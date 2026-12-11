@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +13,11 @@ namespace KooliProjekt.Application.Features.Orders
 {
     public class GetOrderQueryHandler : IRequestHandler<GetOrderQuery, OperationResult<OrderDto>>
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IOrderRepository _orderRepository;
 
-        public GetOrderQueryHandler(ApplicationDbContext context)
+        public GetOrderQueryHandler(IOrderRepository orderRepository)
         {
-            _context = context;
+            _orderRepository = orderRepository;
         }
 
         public async Task<OperationResult<OrderDto>> Handle(
@@ -29,7 +29,7 @@ namespace KooliProjekt.Application.Features.Orders
                 return OperationResult<OrderDto>.NotFound("Order not found.");
             }
 
-            var order = await _context.Orders
+            var order = await _orderRepository.Query
                 .AsNoTracking()
                 .Where(o => o.Id == request.Id)
                 .Select(o => new OrderDto

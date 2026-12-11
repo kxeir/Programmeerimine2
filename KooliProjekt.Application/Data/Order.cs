@@ -15,5 +15,6 @@ namespace KooliProjekt.Application.Data
         public string OrderState { get; set; } = "pending";
         public int UserId { get; set; }
         public User? User { get; set; }
+        public ICollection<OrderLine> OrderLines { get; set; } = new List<OrderLine>();
     }
 }

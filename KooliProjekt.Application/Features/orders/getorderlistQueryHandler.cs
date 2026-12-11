@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +13,11 @@ namespace KooliProjekt.Application.Features.Orders;
 
 public class GetOrderListQueryHandler : IRequestHandler<GetOrderListQuery, OperationResult<PagedResult<OrderDto>>>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IOrderRepository _orderRepository;
 
-    public GetOrderListQueryHandler(ApplicationDbContext context)
+    public GetOrderListQueryHandler(IOrderRepository orderRepository)
     {
-        _context = context;
+        _orderRepository = orderRepository;
     }
 
     public async Task<OperationResult<PagedResult<OrderDto>>> Handle(
@@ -26,7 +26,7 @@ public class GetOrderListQueryHandler : IRequestHandler<GetOrderListQuery, Opera
     {
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
-        var query = _context.Orders.AsNoTracking();
+        var query = _orderRepository.Query.AsNoTracking();
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query

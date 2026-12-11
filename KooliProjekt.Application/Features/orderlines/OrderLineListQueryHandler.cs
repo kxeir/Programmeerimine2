@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using KooliProjekt.Application.Data;
+using KooliProjekt.Application.Data.Repositories;
 using KooliProjekt.Application.Dto;
 using KooliProjekt.Application.Infrastructure.Paging;
 using KooliProjekt.Application.Infrastructure.Results;
@@ -13,11 +13,11 @@ namespace KooliProjekt.Application.Features.orderlines;
 
 public class OrderLineListQueryHandler : IRequestHandler<OrderLineListQuery, OperationResult<PagedResult<OrderLineDto>>>
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IOrderLineRepository _orderLineRepository;
 
-    public OrderLineListQueryHandler(ApplicationDbContext context)
+    public OrderLineListQueryHandler(IOrderLineRepository orderLineRepository)
     {
-        _context = context;
+        _orderLineRepository = orderLineRepository;
     }
 
     public async Task<OperationResult<PagedResult<OrderLineDto>>> Handle(
@@ -26,7 +26,7 @@ public class OrderLineListQueryHandler : IRequestHandler<OrderLineListQuery, Ope
     {
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
-        var query = _context.OrderLines.AsNoTracking();
+        var query = _orderLineRepository.Query.AsNoTracking();
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
