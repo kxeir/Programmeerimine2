@@ -26,8 +26,79 @@ public class UserListQueryHandler : IRequestHandler<UserListQuery, OperationResu
     {
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
+        if (request.Id <= 0 ||
+            IsEmptyFilter(request.Search) || IsEmptyFilter(request.FirstName) || IsEmptyFilter(request.LastName) ||
+            IsEmptyFilter(request.Email) || IsEmptyFilter(request.PhoneNumber) || IsEmptyFilter(request.Address) ||
+            IsEmptyFilter(request.UserName))
+        {
+            return OperationResult<PagedResult<UserDto>>.Success(PagedResult<UserDto>.Empty(page, pageSize));
+        }
+
         var query = _context.Users.AsNoTracking();
+        if (request.Id.HasValue)
+        {
+            query = query.Where(user => user.id == request.Id.Value);
+        }
+        if (request.Search != null)
+        {
+            var search = request.Search.Trim();
+            query = query.Where(user => user.firsName.Contains(search) || user.lastName.Contains(search) ||
+                user.email.Contains(search) || user.phoneNumber.Contains(search) ||
+                (user.address != null && user.address.Contains(search)) ||
+                user.UserName.Contains(search));
+        }
+        if (request.FirstName != null)
+        {
+            var firstName = request.FirstName.Trim();
+            query = query.Where(user => user.firsName.Contains(firstName));
+        }
+        if (request.LastName != null)
+        {
+            var lastName = request.LastName.Trim();
+            query = query.Where(user => user.lastName.Contains(lastName));
+        }
+        if (request.Email != null)
+        {
+            var email = request.Email.Trim();
+            query = query.Where(user => user.email == email);
+        }
+        if (request.PhoneNumber != null)
+        {
+            var phoneNumber = request.PhoneNumber.Trim();
+            query = query.Where(user => user.phoneNumber.Contains(phoneNumber));
+        }
+        if (request.Address != null)
+        {
+            var address = request.Address.Trim();
+            query = query.Where(user => user.address != null && user.address.Contains(address));
+        }
+        if (request.UserName != null)
+        {
+            var userName = request.UserName.Trim();
+            query = query.Where(user => user.UserName == userName);
+        }
+        if (request.IsAdmin.HasValue)
+        {
+            query = query.Where(user => user.IsAdmin == request.IsAdmin.Value);
+        }
+        if (request.HasAddress.HasValue)
+        {
+            query = request.HasAddress.Value
+                ? query.Where(user => user.address != null && user.address.Trim() != string.Empty)
+                : query.Where(user => user.address == null || user.address.Trim() == string.Empty);
+        }
+        if (request.HasOrders.HasValue)
+        {
+            query = request.HasOrders.Value
+                ? query.Where(user => user.orders.Any())
+                : query.Where(user => !user.orders.Any());
+        }
+
         var totalCount = await query.CountAsync(cancellationToken);
+        if (totalCount == 0)
+        {
+            return OperationResult<PagedResult<UserDto>>.Success(PagedResult<UserDto>.Empty(page, pageSize));
+        }
 
         var items = await query
             .OrderBy(u => u.id)
@@ -50,10 +121,16 @@ public class UserListQueryHandler : IRequestHandler<UserListQuery, OperationResu
         {
             Results = items,
             CurrentPage = page,
+            PageCount = (int)Math.Ceiling((double)totalCount / pageSize),
             PageSize = pageSize,
             RowCount = totalCount
         };
 
         return OperationResult<PagedResult<UserDto>>.Success(result);
+    }
+
+    private static bool IsEmptyFilter(string value)
+    {
+        return value != null && string.IsNullOrWhiteSpace(value);
     }
 }

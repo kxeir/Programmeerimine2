@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using System.Threading.Tasks;
 using KooliProjekt.Application.Dto;
@@ -12,4 +13,15 @@ public class GetProductListQuery : IRequest<OperationResult<PagedResult<ProductD
 {
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 10;
+    public int? Id { get; set; }
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
+    public string Search { get; set; }
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
+    public string Name { get; set; }
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
+    public string Description { get; set; }
+    public int? ProductCategoryId { get; set; }
+    public decimal? MinPrice { get; set; }
+    public decimal? MaxPrice { get; set; }
+    public bool? HasDescription { get; set; }
 }

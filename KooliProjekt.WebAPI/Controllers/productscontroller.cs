@@ -37,13 +37,9 @@ public class ProductsController : ApiControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> List(int page = 1, int pageSize = 10)
+    public async Task<IActionResult> List([FromQuery] GetProductListQuery query)
     {
-        var result = await _mediator.Send(new GetProductListQuery
-        {
-            Page = page,
-            PageSize = pageSize
-        });
+        var result = await _mediator.Send(query);
 
         if (result == null || result.Value == null)
         {

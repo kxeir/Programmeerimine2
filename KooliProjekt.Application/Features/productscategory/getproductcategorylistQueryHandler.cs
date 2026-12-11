@@ -26,8 +26,34 @@ public class GetProductCategoryListQueryHandler : IRequestHandler<GetProductCate
     {
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
+        if (request.Id <= 0 || (request.Name != null && string.IsNullOrWhiteSpace(request.Name)))
+        {
+            return OperationResult<PagedResult<ProductCategoryDto>>.Success(PagedResult<ProductCategoryDto>.Empty(page, pageSize));
+        }
+
         var query = _context.ProductCategories.AsNoTracking();
+        if (request.Id.HasValue)
+        {
+            query = query.Where(category => category.Id == request.Id.Value);
+        }
+        if (request.Name != null)
+        {
+            var name = request.Name.Trim();
+            query = query.Where(category => category.Name.Contains(name));
+        }
+        if (request.HasProducts.HasValue)
+        {
+            query = request.HasProducts.Value
+                ? query.Where(category => category.Products.Any())
+                : query.Where(category => !category.Products.Any());
+        }
+
         var totalCount = await query.CountAsync(cancellationToken);
+        if (totalCount == 0)
+        {
+            return OperationResult<PagedResult<ProductCategoryDto>>.Success(PagedResult<ProductCategoryDto>.Empty(page, pageSize));
+        }
+
 
         var items = await query
             .OrderBy(c => c.Id)
@@ -44,6 +70,7 @@ public class GetProductCategoryListQueryHandler : IRequestHandler<GetProductCate
         {
             Results = items,
             CurrentPage = page,
+            PageCount = (int)Math.Ceiling((double)totalCount / pageSize),
             PageSize = pageSize,
             RowCount = totalCount
         };
