@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -11,7 +12,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace KooliProjekt.Application.Features.Public;
 
-public class GetMyOrdersQuery : IRequest<OperationResult<IList<OrderDto>>> { }
+public class GetMyOrdersQuery : IRequest<OperationResult<IList<OrderDto>>>
+{
+    public string OrderState { get; set; }
+    public DateTime? OrderDateFrom { get; set; }
+    public DateTime? OrderDateTo { get; set; }
+}
 
 public class GetMyOrdersQueryHandler : IRequestHandler<GetMyOrdersQuery, OperationResult<IList<OrderDto>>>
 {
@@ -32,8 +38,29 @@ public class GetMyOrdersQueryHandler : IRequestHandler<GetMyOrdersQuery, Operati
             return new OperationResult<IList<OrderDto>>().AddError("Current user was not found.");
         }
 
-        var orders = await _context.Orders.AsNoTracking()
-            .Where(order => order.UserId == userId.Value && order.OrderState != "cart")
+        var orderState = request.OrderState?.Trim();
+        if (string.Equals(orderState, "cart", StringComparison.OrdinalIgnoreCase) ||
+            request.OrderDateFrom > request.OrderDateTo)
+        {
+            return OperationResult<IList<OrderDto>>.Success(Array.Empty<OrderDto>());
+        }
+
+        var query = _context.Orders.AsNoTracking()
+            .Where(order => order.UserId == userId.Value && order.OrderState != "cart");
+        if (!string.IsNullOrEmpty(orderState))
+        {
+            query = query.Where(order => order.OrderState == orderState);
+        }
+        if (request.OrderDateFrom.HasValue)
+        {
+            query = query.Where(order => order.OrderDate >= request.OrderDateFrom.Value);
+        }
+        if (request.OrderDateTo.HasValue)
+        {
+            query = query.Where(order => order.OrderDate <= request.OrderDateTo.Value);
+        }
+
+        var orders = await query
             .OrderByDescending(order => order.OrderDate)
             .Select(order => new OrderDto
             {

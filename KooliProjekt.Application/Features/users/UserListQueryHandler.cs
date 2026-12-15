@@ -29,7 +29,7 @@ public class UserListQueryHandler : IRequestHandler<UserListQuery, OperationResu
         if (request.Id <= 0 ||
             IsEmptyFilter(request.Search) || IsEmptyFilter(request.FirstName) || IsEmptyFilter(request.LastName) ||
             IsEmptyFilter(request.Email) || IsEmptyFilter(request.PhoneNumber) || IsEmptyFilter(request.Address) ||
-            IsEmptyFilter(request.UserName))
+            IsEmptyFilter(request.UserName) || (request.HasAddress == false && request.Address != null))
         {
             return OperationResult<PagedResult<UserDto>>.Success(PagedResult<UserDto>.Empty(page, pageSize));
         }

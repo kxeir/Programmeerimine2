@@ -29,9 +29,8 @@ public class GetProductListQueryHandler : IRequestHandler<GetProductListQuery, O
 
         if (IsEmptyFilter(request.Search) || IsEmptyFilter(request.Name) || IsEmptyFilter(request.Description) ||
             request.Id <= 0 || request.ProductCategoryId <= 0 ||
-            (request.MinPrice.HasValue && request.MaxPrice.HasValue && request.MinPrice > request.MaxPrice) ||
-            (request.MaxPrice.HasValue && request.MaxPrice < 0.01m) ||
-            (request.MinPrice.HasValue && request.MinPrice > 10000m))
+            request.MinPrice > request.MaxPrice ||
+            (request.HasDescription == false && request.Description != null))
         {
             return OperationResult<PagedResult<ProductDto>>.Success(PagedResult<ProductDto>.Empty(page, pageSize));
         }

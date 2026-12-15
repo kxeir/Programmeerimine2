@@ -27,15 +27,9 @@ public class OrderLineListQueryHandler : IRequestHandler<OrderLineListQuery, Ope
         var page = request.Page < 1 ? 1 : request.Page;
         var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
         if (request.Id <= 0 || request.OrderId <= 0 || request.ProductId <= 0 ||
-            (request.MinPrice.HasValue && request.MaxPrice.HasValue && request.MinPrice > request.MaxPrice) ||
-            (request.MaxPrice.HasValue && request.MaxPrice < 0.01m) ||
-            (request.MinPrice.HasValue && request.MinPrice > 10000m) ||
-            (request.MinQuantity.HasValue && request.MaxQuantity.HasValue && request.MinQuantity > request.MaxQuantity) ||
-            (request.MaxQuantity.HasValue && request.MaxQuantity < 1) ||
-            (request.MinQuantity.HasValue && request.MinQuantity > 1000) ||
-            (request.MinTotalPrice.HasValue && request.MaxTotalPrice.HasValue && request.MinTotalPrice > request.MaxTotalPrice) ||
-            (request.MaxTotalPrice.HasValue && request.MaxTotalPrice < 0.01m) ||
-            (request.MinTotalPrice.HasValue && request.MinTotalPrice > 10000000m))
+            request.MinPrice > request.MaxPrice ||
+            request.MinQuantity > request.MaxQuantity ||
+            request.MinTotalPrice > request.MaxTotalPrice)
         {
             return OperationResult<PagedResult<OrderLineDto>>.Success(PagedResult<OrderLineDto>.Empty(page, pageSize));
         }

@@ -17,11 +17,11 @@ public class PublicController : ApiControllerBase
 
     [HttpGet("products")]
     [AllowAnonymous]
-    public async Task<IActionResult> Products() => Result(await _mediator.Send(new GetPublicProductsQuery()));
+    public async Task<IActionResult> Products([FromQuery] GetPublicProductsQuery query) => Result(await _mediator.Send(query));
 
     [HttpGet("product-categories")]
     [AllowAnonymous]
-    public async Task<IActionResult> ProductCategories() => Result(await _mediator.Send(new GetPublicProductCategoriesQuery()));
+    public async Task<IActionResult> ProductCategories([FromQuery] GetPublicProductCategoriesQuery query) => Result(await _mediator.Send(query));
 
     [HttpGet("profile")]
     [Authorize]
@@ -57,7 +57,7 @@ public class PublicController : ApiControllerBase
 
     [HttpGet("orders")]
     [Authorize]
-    public async Task<IActionResult> Orders() => Result(await _mediator.Send(new GetMyOrdersQuery()));
+    public async Task<IActionResult> Orders([FromQuery] GetMyOrdersQuery query) => Result(await _mediator.Send(query));
 
     [HttpGet("orders/{orderId:int}")]
     [Authorize]

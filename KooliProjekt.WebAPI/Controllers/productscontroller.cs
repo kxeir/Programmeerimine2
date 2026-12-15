@@ -73,12 +73,10 @@ public class ProductsController : ApiControllerBase
     }
 
     [HttpGet("{id:int}/files")]
-    public async Task<IActionResult> ListFiles(int id)
+    public async Task<IActionResult> ListFiles(int id, [FromQuery] ListFilesQuery query)
     {
-        var result = await _mediator.Send(new ListFilesQuery
-        {
-            ProductId = id
-        });
+        query.ProductId = id;
+        var result = await _mediator.Send(query);
 
         return Result(result);
     }
