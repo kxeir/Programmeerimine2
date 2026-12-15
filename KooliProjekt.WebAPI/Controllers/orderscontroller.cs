@@ -1,4 +1,5 @@
 ﻿using KooliProjekt.Application.Features.orders;
+using KooliProjekt.Application.Features.Orders;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
@@ -12,6 +13,12 @@ namespace KooliProjekt.WebAPI.Controllers
         public orderscontroller(IMediator mediator)
         {
             _mediator = mediator;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> List([FromQuery] GetOrderListQuery query)
+        {
+            return Result(await _mediator.Send(query));
         }
 
         [HttpPost]

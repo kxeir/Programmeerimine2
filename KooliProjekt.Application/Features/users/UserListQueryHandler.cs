@@ -51,6 +51,7 @@ public class UserListQueryHandler : IRequestHandler<UserListQuery, OperationResu
             Results = items,
             CurrentPage = page,
             PageSize = pageSize,
+            PageCount = (int)Math.Ceiling((double)totalCount / pageSize),
             RowCount = totalCount
         };
 

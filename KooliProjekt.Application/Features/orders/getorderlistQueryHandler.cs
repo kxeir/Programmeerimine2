@@ -47,6 +47,7 @@ public class GetOrderListQueryHandler : IRequestHandler<GetOrderListQuery, Opera
             Results = items,
             CurrentPage = page,
             PageSize = pageSize,
+            PageCount = (int)Math.Ceiling((double)totalCount / pageSize),
             RowCount = totalCount
         };
 

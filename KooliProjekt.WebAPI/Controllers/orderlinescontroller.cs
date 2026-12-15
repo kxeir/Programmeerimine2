@@ -14,6 +14,12 @@ namespace KooliProjekt.WebAPI.Controllers
             _mediator = mediator;
         }
 
+        [HttpGet]
+        public async Task<IActionResult> List([FromQuery] OrderLineListQuery query)
+        {
+            return Result(await _mediator.Send(query));
+        }
+
         [HttpPost]
         public async Task<IActionResult> Save([FromBody] SaveOrderLineCommand command)
         {

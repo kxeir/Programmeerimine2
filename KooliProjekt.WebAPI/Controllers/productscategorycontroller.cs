@@ -1,4 +1,5 @@
 ﻿using KooliProjekt.Application.Features.productscategory;
+using KooliProjekt.Application.Features.ProductCategories;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
@@ -12,6 +13,12 @@ namespace KooliProjekt.WebAPI.Controllers
         public productscategorycontroller(IMediator mediator)
         {
             _mediator = mediator;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> List([FromQuery] GetProductCategoryListQuery query)
+        {
+            return Result(await _mediator.Send(query));
         }
 
         [HttpPost]

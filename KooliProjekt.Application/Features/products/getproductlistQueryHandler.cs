@@ -48,6 +48,7 @@ public class GetProductListQueryHandler : IRequestHandler<GetProductListQuery, O
             Results = items,
             CurrentPage = page,
             PageSize = pageSize,
+            PageCount = (int)Math.Ceiling((double)totalCount / pageSize),
             RowCount = totalCount
         };
 
